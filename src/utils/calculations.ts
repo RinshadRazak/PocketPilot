@@ -19,8 +19,114 @@ export interface CategoryBreakdownItem {
   percent: number;
 }
 
+export interface AccountBalanceSummary {
+  totalIncome: number;
+  totalExpenses: number;
+  totalBalance: number;
+  carriedOverBalance: number;
+  cumulativeBalance: number;
+}
+
+export interface DayTransactionGroup {
+  date: string;
+  income: number;
+  expenses: number;
+  net: number;
+  transactions: Transaction[];
+}
+
+export interface TransactionsTotals {
+  count: number;
+  income: number;
+  expenses: number;
+  net: number;
+}
+
 export function getTransactionsForMonth(state: AppState, monthKey: string): Transaction[] {
   return state.transactions.filter(t => getMonthKeyFromDate(t.date) === monthKey);
+}
+
+export function getAccountBalanceSummary(
+  state: AppState,
+  selectedMonthKey: string
+): AccountBalanceSummary {
+  let totalIncomeCents = 0;
+  let totalExpenseCents = 0;
+  let carriedIncomeCents = 0;
+  let carriedExpenseCents = 0;
+  let cumulativeIncomeCents = 0;
+  let cumulativeExpenseCents = 0;
+
+  for (const t of state.transactions) {
+    const cents = toCents(t.amount);
+    const txMonth = getMonthKeyFromDate(t.date);
+
+    if (t.type === 'income') {
+      totalIncomeCents += cents;
+      if (txMonth < selectedMonthKey) carriedIncomeCents += cents;
+      if (txMonth <= selectedMonthKey) cumulativeIncomeCents += cents;
+    } else {
+      totalExpenseCents += cents;
+      if (txMonth < selectedMonthKey) carriedExpenseCents += cents;
+      if (txMonth <= selectedMonthKey) cumulativeExpenseCents += cents;
+    }
+  }
+
+  return {
+    totalIncome: fromCents(totalIncomeCents),
+    totalExpenses: fromCents(totalExpenseCents),
+    totalBalance: fromCents(totalIncomeCents - totalExpenseCents),
+    carriedOverBalance: fromCents(carriedIncomeCents - carriedExpenseCents),
+    cumulativeBalance: fromCents(cumulativeIncomeCents - cumulativeExpenseCents),
+  };
+}
+
+export function getTransactionsTotals(transactions: Transaction[]): TransactionsTotals {
+  let incomeCents = 0;
+  let expenseCents = 0;
+
+  for (const t of transactions) {
+    const cents = toCents(t.amount);
+    if (t.type === 'income') {
+      incomeCents += cents;
+    } else {
+      expenseCents += cents;
+    }
+  }
+
+  return {
+    count: transactions.length,
+    income: fromCents(incomeCents),
+    expenses: fromCents(expenseCents),
+    net: fromCents(incomeCents - expenseCents),
+  };
+}
+
+export function groupTransactionsByDay(transactions: Transaction[]): DayTransactionGroup[] {
+  const byDate = new Map<string, Transaction[]>();
+
+  for (const t of transactions) {
+    const existing = byDate.get(t.date);
+    if (existing) {
+      existing.push(t);
+    } else {
+      byDate.set(t.date, [t]);
+    }
+  }
+
+  return Array.from(byDate.entries())
+    .sort(([dateA], [dateB]) => dateB.localeCompare(dateA))
+    .map(([date, dayTxs]) => {
+      const sorted = [...dayTxs].sort((a, b) => b.id.localeCompare(a.id));
+      const totals = getTransactionsTotals(sorted);
+      return {
+        date,
+        income: totals.income,
+        expenses: totals.expenses,
+        net: totals.net,
+        transactions: sorted,
+      };
+    });
 }
 
 export function getCategorySpendingForMonth(state: AppState, monthKey: string): Record<string, number> {

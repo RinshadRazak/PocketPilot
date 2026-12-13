@@ -49,6 +49,27 @@ export const formatDateDisplay = (dateStr: string): string => {
   }).format(new Date(year, month - 1, day));
 };
 
+export const formatDayLabel = (dateStr: string): { label: string; isToday: boolean; isYesterday: boolean } => {
+  const today = getTodayString();
+  const [ty, tm, td] = today.split('-').map(Number);
+  const yesterdayDate = new Date(ty, tm - 1, td - 1);
+  const yesterday = `${yesterdayDate.getFullYear()}-${String(yesterdayDate.getMonth() + 1).padStart(2, '0')}-${String(yesterdayDate.getDate()).padStart(2, '0')}`;
+
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const weekday = new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(
+    new Date(year, month - 1, day)
+  );
+  const formatted = formatDateDisplay(dateStr);
+
+  if (dateStr === today) {
+    return { label: `Today · ${formatted}`, isToday: true, isYesterday: false };
+  }
+  if (dateStr === yesterday) {
+    return { label: `Yesterday · ${formatted}`, isToday: false, isYesterday: true };
+  }
+  return { label: `${weekday}, ${formatted}`, isToday: false, isYesterday: false };
+};
+
 export const generateId = (): string => {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return crypto.randomUUID();
