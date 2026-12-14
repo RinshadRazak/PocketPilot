@@ -91,6 +91,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <Ellipsis size={18} />
         </div>
+
+        <div className="sidebar-credit">
+          Developed by <strong>Userox Innovations</strong>
+        </div>
       </div>
     </aside>
   );

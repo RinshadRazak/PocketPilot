@@ -4,6 +4,7 @@ import {
   ArrowDownToLine,
   Upload,
   Download,
+  FileDown,
   Trash2,
   Repeat2,
   History,
@@ -16,6 +17,7 @@ interface DataViewProps {
   hasDemoBackup?: boolean;
   onOpenImport: () => void;
   onExportCsv: () => void;
+  onOpenReport?: () => void;
   onDownloadBackup: () => void;
   onDownloadDemoBackup?: () => void;
   onRestoreDemoBackup?: () => void;
@@ -29,6 +31,7 @@ export const DataView: React.FC<DataViewProps> = ({
   hasDemoBackup,
   onOpenImport,
   onExportCsv,
+  onOpenReport,
   onDownloadBackup,
   onDownloadDemoBackup,
   onRestoreDemoBackup,
@@ -128,13 +131,24 @@ export const DataView: React.FC<DataViewProps> = ({
             Download one CSV with every transaction, category, and monthly limit. It’s
             yours to keep and bring back whenever you need it.
           </p>
-          <button
-            className="button button-outline"
-            onClick={onExportCsv}
-            type="button"
-          >
-            <Download size={17} /> Export CSV
-          </button>
+          <div style={{ display: 'flex', gap: '9px', flexWrap: 'wrap' }}>
+            <button
+              className="button button-outline"
+              onClick={onExportCsv}
+              type="button"
+            >
+              <Download size={17} /> Export CSV
+            </button>
+            {onOpenReport && (
+              <button
+                className="button button-outline"
+                onClick={onOpenReport}
+                type="button"
+              >
+                <FileDown size={17} /> Monthly PDF
+              </button>
+            )}
+          </div>
         </section>
       </div>
 

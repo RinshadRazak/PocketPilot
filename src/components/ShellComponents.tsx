@@ -42,9 +42,11 @@ export const MobileTabBar: React.FC<MobileTabBarProps> = ({
 export const Footer: React.FC = () => {
   return (
     <footer className="page-footer">
-      <span>© {new Date().getFullYear()} PocketPilot</span>
       <span>
-        <span className="footer-status" /> Private by design · Stored on this device
+        © {new Date().getFullYear()} PocketPilot · Developed by Userox Innovations
+      </span>
+      <span>
+        <span className="footer-status" /> Free &amp; private by design · Stored on this device
       </span>
     </footer>
   );

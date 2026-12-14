@@ -42,6 +42,7 @@ import { CategoryModal } from './components/CategoryModal';
 import { BudgetModal } from './components/BudgetModal';
 import { ImportModal } from './components/ImportModal';
 import { ConfirmModal } from './components/ConfirmModal';
+import { MonthlyReportModal } from './components/MonthlyReportModal';
 
 export const App: React.FC = () => {
   const [state, setState] = useState<AppState>(loadInitialState);
@@ -73,6 +74,7 @@ export const App: React.FC = () => {
   const [activeCategoryModal, setActiveCategoryModal] = useState<Category | boolean | null>(null);
   const [activeBudgetModal, setActiveBudgetModal] = useState<Category | null>(null);
   const [importModalOpen, setImportModalOpen] = useState<boolean>(false);
+  const [reportModalOpen, setReportModalOpen] = useState<boolean>(false);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null);
 
   // Toast
@@ -387,6 +389,7 @@ export const App: React.FC = () => {
           selectedMonth={selectedMonth}
           onMonthChange={setSelectedMonth}
           onAddTransaction={() => setActiveTransactionModal(true)}
+          onOpenReport={() => setReportModalOpen(true)}
         />
 
         {currentView === 'overview' && (
@@ -436,6 +439,7 @@ export const App: React.FC = () => {
             hasDemoBackup={hasDemoBackup}
             onOpenImport={() => setImportModalOpen(true)}
             onExportCsv={handleExportCsv}
+            onOpenReport={() => setReportModalOpen(true)}
             onDownloadBackup={handleDownloadBackup}
             onDownloadDemoBackup={handleDownloadDemoBackup}
             onRestoreDemoBackup={handleRestoreDemoBackup}
@@ -492,6 +496,15 @@ export const App: React.FC = () => {
         <ImportModal
           onApply={handleApplyImport}
           onClose={() => setImportModalOpen(false)}
+        />
+      )}
+
+      {reportModalOpen && (
+        <MonthlyReportModal
+          state={state}
+          initialMonth={selectedMonth}
+          onClose={() => setReportModalOpen(false)}
+          onDownloaded={filename => showToast(`Downloaded ${filename}`)}
         />
       )}
 

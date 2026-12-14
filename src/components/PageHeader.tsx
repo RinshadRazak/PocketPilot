@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, CalendarDays, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CalendarDays, Plus, FileDown } from 'lucide-react';
 import { ViewType } from '../types';
 import { formatMonthYear, offsetMonth } from '../utils/formatters';
 
@@ -8,6 +8,7 @@ interface PageHeaderProps {
   selectedMonth: string;
   onMonthChange: (month: string) => void;
   onAddTransaction: () => void;
+  onOpenReport?: () => void;
 }
 
 const VIEW_HEADINGS: Record<ViewType, { title: string; subtitle: string }> = {
@@ -38,6 +39,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   selectedMonth,
   onMonthChange,
   onAddTransaction,
+  onOpenReport,
 }) => {
   const { title, subtitle } = VIEW_HEADINGS[currentView];
 
@@ -82,6 +84,19 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             <ChevronRight size={17} />
           </button>
         </div>
+
+        {onOpenReport && (
+          <button
+            className="button button-outline report-top"
+            onClick={onOpenReport}
+            type="button"
+            aria-label="Monthly PDF report"
+            title="Monthly PDF report"
+          >
+            <FileDown size={16} />
+            <span>Monthly PDF</span>
+          </button>
+        )}
 
         <button
           className="button button-primary add-top"
